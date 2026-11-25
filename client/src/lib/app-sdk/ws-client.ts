@@ -50,8 +50,20 @@ export function buildWsUrl(): string {
 	// A same-origin app uses the browser's session cookie. Only a configured
 	// provider transport needs its bearer in the WebSocket URL because the
 	// browser API cannot attach Authorization to a cross-origin handshake.
-	if (t.baseUrl && token) url.searchParams.set("token", token);
+	// SPIRETECH-LOCAL (pending upstream PR, frame sign-in): an App framed by
+	// another site gets no Bifrost cookies (third-party context), so it also
+	// sends its bearer, as a provider transport does.
+	if (token && (t.baseUrl || isFramed())) url.searchParams.set("token", token);
   return url.toString();
+}
+
+function isFramed(): boolean {
+	try {
+		return window.self !== window.top;
+	} catch {
+		// A cross-origin parent blocks access to window.top: still framed.
+		return true;
+	}
 }
 
 const NON_RETRYABLE_CLOSE_CODES = new Set([4001, 4003]);

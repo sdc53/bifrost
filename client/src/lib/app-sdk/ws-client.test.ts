@@ -235,6 +235,17 @@ describe("buildWsUrl", () => {
 		expect(new URL(buildWsUrl()).searchParams.has("token")).toBe(false);
 	});
 
+	// SPIRETECH-LOCAL (pending upstream PR, frame sign-in).
+	it("sends the bearer from inside another site's frame, where cookies are absent", () => {
+		restore = setBifrostTransport({ baseUrl: "", token: "frame-token" });
+		const top = vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
+		try {
+			expect(new URL(buildWsUrl()).searchParams.get("token")).toBe("frame-token");
+		} finally {
+			top.mockRestore();
+		}
+	});
+
   it("maps an http baseUrl to the ws: scheme", () => {
     restore = setBifrostTransport({
       baseUrl: "http://localhost:8000",
