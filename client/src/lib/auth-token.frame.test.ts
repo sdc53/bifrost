@@ -10,6 +10,7 @@ import {
 	getFrameParentOrigin,
 	getFrameRefreshToken,
 	isFrameSignInContext,
+	isFramedSignInSession,
 	setFrameRefreshToken,
 	setFrameSession,
 } from "./auth-token";
@@ -75,5 +76,17 @@ describe("frame sign-in context", () => {
 	it("returns null without a referrer", () => {
 		vi.spyOn(document, "referrer", "get").mockReturnValue("");
 		expect(getFrameParentOrigin()).toBeNull();
+	});
+});
+
+describe("framed sign-in presentation", () => {
+	it("is a framed session only inside another site's frame with a frame session", () => {
+		expect(isFramedSignInSession()).toBe(false);
+		setFrameSession("access", "refresh");
+		expect(isFramedSignInSession()).toBe(false);
+		framed();
+		expect(isFramedSignInSession()).toBe(true);
+		localStorage.clear();
+		expect(isFramedSignInSession()).toBe(false);
 	});
 });

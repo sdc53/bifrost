@@ -87,6 +87,12 @@ export function isFrameSignInContext(): boolean {
 	return isInIframe() && !isEmbedSession();
 }
 
+/** True when this document is a frame sign-in session inside another site's frame:
+ * render bare App content in light theme, as embed sessions do. */
+export function isFramedSignInSession(): boolean {
+	return isFrameSignInContext() && getFrameRefreshToken() !== null;
+}
+
 /** The parent site's origin as seen by this frame, if the browser exposes it. */
 export function getFrameParentOrigin(): string | null {
 	const ancestors = window.location.ancestorOrigins;
