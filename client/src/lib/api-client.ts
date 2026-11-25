@@ -20,9 +20,13 @@ import {
 	ACCESS_TOKEN_KEY,
 	clearAuthTokens,
 	consumeEmbedTokenFromHash,
+	FRAME_AUTH_REQUIRED_EVENT,
 	getActiveToken,
+	getFrameRefreshToken,
 	isEmbedSession,
+	isFrameSignInContext,
 	isImpersonating,
+	setFrameRefreshToken,
 } from "./auth-token";
 
 // Pull an embed token off the URL fragment (if any) before any API call
@@ -141,10 +145,19 @@ async function refreshAccessToken(
 	const observedToken = localStorage.getItem(ACCESS_TOKEN_KEY);
 	const refresh = async (): Promise<boolean> => {
 		try {
-			// POST to refresh endpoint - browser sends refresh_token cookie automatically
+			// SPIRETECH-LOCAL (pending upstream PR): a framed App holds its own
+			// refresh token (frame sign-in) and sends it in the body; otherwise the
+			// browser sends the refresh_token cookie automatically.
+			const frameRefreshToken = getFrameRefreshToken();
 			const res = await fetch("/api/auth/refresh", {
 				method: "POST",
 				credentials: "same-origin",
+				...(frameRefreshToken
+					? {
+							headers: { "Content-Type": "application/json" },
+							body: JSON.stringify({ refresh_token: frameRefreshToken }),
+						}
+					: {}),
 			});
 
 			if (!res.ok) return false;
@@ -158,6 +171,10 @@ async function refreshAccessToken(
 				return false;
 			}
 			if (data.access_token) {
+				// SPIRETECH-LOCAL: keep the rotated frame refresh token (frame sign-in).
+				if (frameRefreshToken && data.refresh_token) {
+					setFrameRefreshToken(data.refresh_token);
+				}
 				// Store access token in localStorage for proactive expiry checking
 				localStorage.setItem(ACCESS_TOKEN_KEY, data.access_token);
 				window.dispatchEvent(new Event("bifrost:access-token-refreshed"));
@@ -226,6 +243,12 @@ function handleAuthFailure(): void {
 	if (isImpersonating()) return;
 	sessionStorage.removeItem("userId");
 	clearAuthTokens();
+	// SPIRETECH-LOCAL (pending upstream PR): a framed App cannot show /login
+	// (SSO providers refuse framing). Ask the shell to offer frame sign-in.
+	if (isFrameSignInContext()) {
+		window.dispatchEvent(new Event(FRAME_AUTH_REQUIRED_EVENT));
+		return;
+	}
 
 	const currentPath = window.location.pathname;
 	if (

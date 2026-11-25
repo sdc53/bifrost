@@ -23,8 +23,10 @@ import {
 	clearEmbedToken,
 	clearImpersonationToken,
 	consumeEmbedTokenFromHash,
+	FRAME_AUTH_REQUIRED_EVENT,
 	getActiveToken,
 	isEmbedSession,
+	isFrameSignInContext,
 	isImpersonating,
 	setImpersonationToken,
 } from "@/lib/auth-token";
@@ -490,9 +492,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			localStorage.removeItem(USER_KEY);
 			sessionStorage.removeItem("userId");
 			setUser(null);
+			// SPIRETECH-LOCAL (pending upstream PR): a framed App shows frame
+			// sign-in in place; /login cannot complete inside a frame.
+			if (isFrameSignInContext()) return;
 			navigate("/login");
 		})();
 	}, [navigate]);
+
+	// SPIRETECH-LOCAL (pending upstream PR): a framed App whose session ended
+	// returns to the frame sign-in prompt instead of navigating to /login.
+	useEffect(() => {
+		const handleFrameAuthRequired = () => {
+			localStorage.removeItem(USER_KEY);
+			setUser(null);
+		};
+		window.addEventListener(FRAME_AUTH_REQUIRED_EVENT, handleFrameAuthRequired);
+		return () =>
+			window.removeEventListener(FRAME_AUTH_REQUIRED_EVENT, handleFrameAuthRequired);
+	}, []);
 
 	// A support session changes the identity behind every regular browser tab.
 	// Reload instead of trying to reconcile query caches, sockets, and mounted
@@ -619,6 +636,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		}
 
 		if (!user && !isPublicRoute && !needsSetup) {
+			// SPIRETECH-LOCAL (pending upstream PR): ProtectedRoute offers frame
+			// sign-in inside a cross-site frame; SSO providers refuse framing.
+			if (isFrameSignInContext()) return;
 			navigate("/login", {
 				state: {
 					from: `${location.pathname}${location.search}${location.hash}`,

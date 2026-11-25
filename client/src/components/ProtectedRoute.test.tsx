@@ -11,6 +11,7 @@ const auth = {
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/components/NoAccess", () => ({ NoAccess: () => <p>No access</p> }));
+vi.mock("@/components/FrameSignIn", () => ({ FrameSignIn: () => <p>Frame sign in</p> }));
 
 const authz = {
 	isLoading: false,
@@ -68,6 +69,29 @@ beforeEach(() => {
 });
 
 describe("ProtectedRoute", () => {
+	// SPIRETECH-LOCAL (pending upstream PR): frame sign-in.
+	it("offers frame sign-in to a signed-out page inside another site's frame", () => {
+		auth.isAuthenticated = false;
+		const top = vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
+		renderWithProviders(
+			<ProtectedRoute>
+				<div>Private content</div>
+			</ProtectedRoute>,
+		);
+		expect(screen.getByText("Frame sign in")).toBeInTheDocument();
+		top.mockRestore();
+	});
+
+	it("keeps the sign-in loader for a signed-out top-level page", () => {
+		auth.isAuthenticated = false;
+		renderWithProviders(
+			<ProtectedRoute>
+				<div>Private content</div>
+			</ProtectedRoute>,
+		);
+		expect(screen.queryByText("Frame sign in")).toBeNull();
+	});
+
 	it("renders children after auth loads for an unrestricted route", () => {
 		renderWithProviders(
 			<ProtectedRoute>

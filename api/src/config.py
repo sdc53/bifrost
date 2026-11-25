@@ -338,6 +338,27 @@ class Settings(BaseSettings):
         """Parse CORS origins into a list."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
+    # SPIRETECH-LOCAL (pending upstream PR): parent sites allowed to sign a user in
+    # to a Bifrost App rendered in their iframe. Empty disables frame sign-in.
+    # See src/services/frame_session.py and SPIRETECH-LOCAL.md.
+    frame_signin_allowed_origins: str = Field(
+        default="",
+        description=(
+            "Comma-separated origins (scheme://host[:port]) allowed to embed a signed-in "
+            "Bifrost App in an iframe. Empty disables frame sign-in."
+        ),
+    )
+
+    @computed_field
+    @property
+    def frame_signin_allowed_origins_list(self) -> list[str]:
+        """Parse the frame sign-in parent origins into a list."""
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.frame_signin_allowed_origins.split(",")
+            if origin.strip()
+        ]
+
     # ==========================================================================
     # S3 Storage (for horizontal scaling)
     # ==========================================================================

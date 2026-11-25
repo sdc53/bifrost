@@ -113,6 +113,7 @@ from src.routers.websocket import router as websocket_router
 from src.routers.workflow_keys import router as workflow_keys_router
 from src.routers.workflow_conversions import router as workflow_conversions_router
 from src.routers.workflows import router as workflows_router
+from src.routers.frame_session import router as frame_session_router
 from src.worker.remote.host import (
     router as remote_control_router,
     start_remote_control_host,
@@ -491,6 +492,7 @@ def create_app() -> FastAPI:
     app.include_router(scheduler_diagnostics_router)
     app.include_router(oauth_connections_router)
     app.include_router(endpoints_router)
+    app.include_router(frame_session_router)
     app.include_router(cli_router)
     app.include_router(cli_install_router)
     app.include_router(notifications_router)

@@ -142,6 +142,8 @@ services:
       # The full E2E suite intentionally reuses session-scoped users. Keep its
       # access tokens valid for the longest supported local/CI run.
       BIFROST_ACCESS_TOKEN_EXPIRE_MINUTES: "120"
+      # SPIRETECH-LOCAL (pending upstream PR): frame sign-in parent for tests/e2e/api/test_frame_session.py
+      BIFROST_FRAME_SIGNIN_ALLOWED_ORIGINS: "https://parent.example"
       # S3-compatible object storage
       BIFROST_OBJECT_STORAGE_PROVIDER: ${BIFROST_TEST_OBJECT_STORAGE_PROVIDER:-s3}
       BIFROST_S3_BUCKET: bifrost-test

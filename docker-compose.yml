@@ -175,6 +175,8 @@ services:
       BIFROST_CORS_ORIGINS: ${BIFROST_CORS_ORIGINS:-http://localhost:3000}
       # JWT (optional, has defaults)
       BIFROST_ACCESS_TOKEN_EXPIRE_MINUTES: ${BIFROST_ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      # SPIRETECH-LOCAL (pending upstream PR): frame sign-in parents, e.g. https://spire.halopsa.com
+      BIFROST_FRAME_SIGNIN_ALLOWED_ORIGINS: ${BIFROST_FRAME_SIGNIN_ALLOWED_ORIGINS:-}
       BIFROST_REFRESH_TOKEN_EXPIRE_DAYS: ${BIFROST_REFRESH_TOKEN_EXPIRE_DAYS:-7}
       # MFA (optional, has defaults)
       BIFROST_MFA_ENABLED: ${BIFROST_MFA_ENABLED:-true}

@@ -1,9 +1,10 @@
 import { useAuth } from "@/contexts/AuthContext";
+import { FrameSignIn } from "@/components/FrameSignIn";
 import { NoAccess } from "@/components/NoAccess";
 import { PageLoader } from "@/components/PageLoader";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { getEmbedTokenClaims } from "@/lib/auth-token";
+import { getEmbedTokenClaims, isFrameSignInContext } from "@/lib/auth-token";
 import type { PermissionRequirement } from "@/lib/authorization";
 import { useAuthorization } from "@/services/authorization";
 
@@ -49,8 +50,12 @@ export function ProtectedRoute({
 	}
 
 	// Authentication recovery belongs to AuthProvider, not the role-denied view.
-	if (!isAuthenticated)
+	if (!isAuthenticated) {
+		// SPIRETECH-LOCAL (pending upstream PR): inside another site's iframe,
+		// offer frame sign-in; /login cannot complete in a frame.
+		if (isFrameSignInContext()) return <FrameSignIn />;
 		return <PageLoader message="Opening sign in…" size="sm" />;
+	}
 
 	if (requirePermission && !hasHmacFormExecutionResultAccess) {
 		if (authorization.isLoading) {

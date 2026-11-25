@@ -25,6 +25,14 @@ export const ACCESS_TOKEN_KEY = "bifrost_access_token";
 export const EMBED_TOKEN_KEY = "bifrost_embed_token";
 /** A short-lived support-session token, isolated to the current browser tab. */
 export const IMPERSONATION_TOKEN_KEY = "bifrost_impersonation_token";
+// SPIRETECH-LOCAL (pending upstream PR): frame sign-in. A Bifrost App framed by
+// another site cannot see the person's session (partitioned storage, Lax
+// cookies), so a top-level Bifrost window hands it a separate session family.
+// The iframe keeps that family's refresh token here, in its own partitioned
+// storage, and refreshes through the request body. See SPIRETECH-LOCAL.md.
+export const FRAME_REFRESH_TOKEN_KEY = "bifrost_frame_refresh_token";
+export const FRAME_SESSION_MESSAGE = "bifrost:frame-session";
+export const FRAME_AUTH_REQUIRED_EVENT = "bifrost:frame-auth-required";
 
 const EMBED_HASH_PREFIX = "#embed_token=";
 
@@ -71,6 +79,39 @@ export function isInIframe(): boolean {
 	} catch {
 		return true;
 	}
+}
+
+// SPIRETECH-LOCAL (pending upstream PR): frame sign-in helpers.
+/** True when a framed context should offer frame sign-in instead of /login. */
+export function isFrameSignInContext(): boolean {
+	return isInIframe() && !isEmbedSession();
+}
+
+/** The parent site's origin as seen by this frame, if the browser exposes it. */
+export function getFrameParentOrigin(): string | null {
+	const ancestors = window.location.ancestorOrigins;
+	if (ancestors && ancestors.length > 0) return ancestors[0] ?? null;
+	try {
+		return document.referrer ? new URL(document.referrer).origin : null;
+	} catch {
+		return null;
+	}
+}
+
+export function getFrameRefreshToken(): string | null {
+	return localStorage.getItem(FRAME_REFRESH_TOKEN_KEY);
+}
+
+/** Store a frame session handed over by the top-level sign-in window. */
+export function setFrameSession(accessToken: string, refreshToken: string): void {
+	sessionStorage.removeItem(EMBED_TOKEN_KEY);
+	localStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+	localStorage.setItem(FRAME_REFRESH_TOKEN_KEY, refreshToken);
+}
+
+/** Save the successor of a rotated frame refresh token. */
+export function setFrameRefreshToken(refreshToken: string): void {
+	localStorage.setItem(FRAME_REFRESH_TOKEN_KEY, refreshToken);
 }
 
 /**
@@ -165,6 +206,7 @@ export function clearAuthTokens(): void {
 		return;
 	}
 	localStorage.removeItem(ACCESS_TOKEN_KEY);
+	localStorage.removeItem(FRAME_REFRESH_TOKEN_KEY); // SPIRETECH-LOCAL: frame sign-in
 	sessionStorage.removeItem(EMBED_TOKEN_KEY);
 	clearImpersonationToken();
 }
