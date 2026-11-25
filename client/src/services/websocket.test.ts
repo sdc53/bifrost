@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	ACCESS_TOKEN_KEY,
 	EMBED_TOKEN_KEY,
+	setFrameRefreshToken,
 	setImpersonationToken,
 } from "@/lib/auth-token";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -170,6 +171,18 @@ describe("platform WebSocket authentication", () => {
 		const url = new URL(MockWebSocket.urls[0]);
 		expect(url.searchParams.has("token")).toBe(false);
 		expect(url.searchParams.getAll("channels")).toEqual(["notifications"]);
+	});
+
+	// SPIRETECH-LOCAL (pending upstream PR): frame sign-in sessions have no cookies
+	// in a third-party iframe, so the bearer rides the query like an embed token.
+	it("sends a frame sign-in session's bearer as the token query", async () => {
+		localStorage.setItem(ACCESS_TOKEN_KEY, "frame-access-token");
+		setFrameRefreshToken("frame-refresh-token");
+
+		await socketService._connect(["notifications"]);
+
+		const url = new URL(MockWebSocket.urls[0]);
+		expect(url.searchParams.get("token")).toBe("frame-access-token");
 	});
 
 	it("keeps the normal session cookie-only handshake free of a token query", async () => {
