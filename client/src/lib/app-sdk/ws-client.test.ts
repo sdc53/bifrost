@@ -237,12 +237,14 @@ describe("buildWsUrl", () => {
 
 	// SPIRETECH-LOCAL (pending upstream PR, frame sign-in).
 	it("sends the bearer from inside another site's frame, where cookies are absent", () => {
-		restore = setBifrostTransport({ baseUrl: "", token: "frame-token" });
+		const host = globalThis as { __BIFROST_PLATFORM_AUTH_V1__?: Partial<PlatformAuthBridge> };
+		host.__BIFROST_PLATFORM_AUTH_V1__ = { getAccessToken: () => "frame-token" };
 		const top = vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
 		try {
 			expect(new URL(buildWsUrl()).searchParams.get("token")).toBe("frame-token");
 		} finally {
 			top.mockRestore();
+			delete host.__BIFROST_PLATFORM_AUTH_V1__;
 		}
 	});
 
