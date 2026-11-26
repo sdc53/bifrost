@@ -42,7 +42,12 @@ def test_frame_session_is_a_separate_refreshable_session(private_client, platfor
     after = private_client.post("/auth/refresh", json={"refresh_token": new_tokens["refresh_token"]})
     assert after.status_code == 401
 
-    # Ending the frame session leaves the person's own session alone.
+    # Ending the frame session leaves the person's own session family alive. Any
+    # revocation advances the authorization epoch, so existing access tokens must
+    # refresh once (upstream behavior); the person's own refresh token still works.
+    own = private_client.post("/auth/refresh", json={"refresh_token": platform_admin.refresh_token})
+    assert own.status_code == 200, own.text
+    platform_admin.set_tokens(own.json()["access_token"], own.json()["refresh_token"])
     still = private_client.get("/auth/me", headers=platform_admin.headers)
     assert still.status_code == 200
 

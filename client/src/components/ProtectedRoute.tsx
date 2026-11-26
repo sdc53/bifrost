@@ -51,7 +51,7 @@ export function ProtectedRoute({
 
 	// Authentication recovery belongs to AuthProvider, not the role-denied view.
 	if (!isAuthenticated) {
-		// SPIRETECH-LOCAL (pending upstream PR): inside another site's iframe,
+		// inside another site's iframe,
 		// offer frame sign-in; /login cannot complete in a frame.
 		if (isFrameSignInContext()) return <FrameSignIn />;
 		return <PageLoader message="Opening sign in…" size="sm" />;

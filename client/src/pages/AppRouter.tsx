@@ -21,7 +21,7 @@ import { useApplicationName } from "@/lib/applicationName";
 import { term, useTerminology } from "@/lib/terminology";
 import { BundledAppShell } from "@/components/jsx-app/BundledAppShell";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { isFramedSignInSession } from "@/lib/auth-token"; // SPIRETECH-LOCAL: frame sign-in
+import { isFramedSignInSession } from "@/lib/auth-token"; // frame sign-in
 
 interface AppRouterProps {
 	/** Whether to render in preview mode (uses draft version) */

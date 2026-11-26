@@ -338,9 +338,9 @@ class Settings(BaseSettings):
         """Parse CORS origins into a list."""
         return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
 
-    # SPIRETECH-LOCAL (pending upstream PR): parent sites allowed to sign a user in
+    # parent sites allowed to sign a user in
     # to a Bifrost App rendered in their iframe. Empty disables frame sign-in.
-    # See src/services/frame_session.py and SPIRETECH-LOCAL.md.
+    # See src/services/frame_session.py.
     frame_signin_allowed_origins: str = Field(
         default="",
         description=(

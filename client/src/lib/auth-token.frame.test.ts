@@ -1,4 +1,4 @@
-// SPIRETECH-LOCAL (pending upstream PR): frame sign-in token storage.
+// frame sign-in token storage.
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -68,9 +68,9 @@ describe("frame sign-in context", () => {
 
 	it("reads the parent origin from the referrer when ancestorOrigins is unavailable", () => {
 		vi.spyOn(document, "referrer", "get").mockReturnValue(
-			"https://spire.halopsa.com/ticket?id=1",
+			"https://psa.example.com/ticket?id=1",
 		);
-		expect(getFrameParentOrigin()).toBe("https://spire.halopsa.com");
+		expect(getFrameParentOrigin()).toBe("https://psa.example.com");
 	});
 
 	it("returns null without a referrer", () => {

@@ -3071,6 +3071,7 @@ _REVIEWED_WRITE_ALLOWLIST: dict[tuple[str, str], str] = {
     ("PUT", "/api/home/collections/{collection_id}"): "Own home-dashboard collection.",
     ("DELETE", "/api/home/collections/{collection_id}"): "Own home-dashboard collection.",
     ("PUT", "/api/home/preferences/{resource_key}"): "Own home-dashboard preference.",
+    ("POST", "/auth/frame-session"): "Own account: issues a separate session for an allowlisted parent site's frame.",
     ("POST", "/auth/logout"): "Own session.",
     ("POST", "/auth/impersonation/end"): "Own browser-session marker; revocation is restricted to its original authenticated operator.",
     ("POST", "/auth/revoke-all"): "Own sessions.",

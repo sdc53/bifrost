@@ -69,7 +69,7 @@ beforeEach(() => {
 });
 
 describe("ProtectedRoute", () => {
-	// SPIRETECH-LOCAL (pending upstream PR): frame sign-in.
+	// frame sign-in.
 	it("offers frame sign-in to a signed-out page inside another site's frame", () => {
 		auth.isAuthenticated = false;
 		const top = vi.spyOn(window, "top", "get").mockReturnValue({} as Window);

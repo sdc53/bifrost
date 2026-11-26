@@ -678,6 +678,7 @@
 | POST | `/auth/device/code` |
 | POST | `/auth/device/deny` |
 | POST | `/auth/device/token` |
+| POST | `/auth/frame-session` |
 | POST | `/auth/impersonate/{user_id}` |
 | POST | `/auth/impersonation/end` |
 | POST | `/auth/login` |

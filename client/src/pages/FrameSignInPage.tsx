@@ -1,4 +1,4 @@
-// SPIRETECH-LOCAL (pending upstream PR): frame sign-in. See SPIRETECH-LOCAL.md.
+// frame sign-in.
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";

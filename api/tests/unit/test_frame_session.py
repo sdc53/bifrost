@@ -45,14 +45,14 @@ def allowed(monkeypatch):
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [
-        ("https://Spire.HaloPSA.com", "https://spire.halopsa.com"),
-        ("https://spire.halopsa.com/", "https://spire.halopsa.com"),
-        ("https://spire.halopsa.com:443", "https://spire.halopsa.com"),
-        ("http://halo.test:8080", "http://halo.test:8080"),
-        ("https://spire.halopsa.com/ticket?id=1", None),
-        ("https://user:pw@spire.halopsa.com", None),
+        ("https://PSA.Example.COM", "https://psa.example.com"),
+        ("https://psa.example.com/", "https://psa.example.com"),
+        ("https://psa.example.com:443", "https://psa.example.com"),
+        ("http://parent.test:8080", "http://parent.test:8080"),
+        ("https://psa.example.com/ticket?id=1", None),
+        ("https://user:pw@psa.example.com", None),
         ("javascript:alert(1)", None),
-        ("spire.halopsa.com", None),
+        ("psa.example.com", None),
         ("", None),
     ],
 )
@@ -61,16 +61,16 @@ def test_normalize_origin(raw, expected):
 
 
 def test_parent_origin_allowed_matches_normalized_list(allowed):
-    allowed("https://spire.halopsa.com/, http://halo.test")
-    assert parent_origin_allowed("https://SPIRE.halopsa.com")
-    assert parent_origin_allowed("http://halo.test")
+    allowed("https://psa.example.com/, http://parent.test")
+    assert parent_origin_allowed("https://PSA.example.com")
+    assert parent_origin_allowed("http://parent.test")
     assert not parent_origin_allowed("https://evil.example")
-    assert not parent_origin_allowed("https://spire.halopsa.com.evil.example")
+    assert not parent_origin_allowed("https://psa.example.com.evil.example")
 
 
 def test_empty_allowlist_disables_frame_sign_in(allowed):
     allowed("")
-    assert not parent_origin_allowed("https://spire.halopsa.com")
+    assert not parent_origin_allowed("https://psa.example.com")
 
 
 def test_human_session_is_accepted():
@@ -94,18 +94,18 @@ def test_non_interactive_callers_are_refused(overrides):
 
 @pytest.mark.asyncio
 async def test_issue_frame_session_issues_a_new_session_family(monkeypatch, allowed):
-    allowed("https://spire.halopsa.com")
+    allowed("https://psa.example.com")
     issued = AsyncMock(return_value="tokens")
     monkeypatch.setattr(frame_session, "issue_human_session", issued)
     principal = _human()
 
-    assert await issue_frame_session(principal, "https://spire.halopsa.com") == "tokens"
+    assert await issue_frame_session(principal, "https://psa.example.com") == "tokens"
     issued.assert_awaited_once_with(principal.user_id)
 
 
 @pytest.mark.asyncio
 async def test_issue_frame_session_refuses_unlisted_parent(monkeypatch, allowed):
-    allowed("https://spire.halopsa.com")
+    allowed("https://psa.example.com")
     issued = AsyncMock()
     monkeypatch.setattr(frame_session, "issue_human_session", issued)
 

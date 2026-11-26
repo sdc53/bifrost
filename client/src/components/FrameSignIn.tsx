@@ -1,4 +1,4 @@
-// SPIRETECH-LOCAL (pending upstream PR): frame sign-in. See SPIRETECH-LOCAL.md.
+// frame sign-in.
 import { useEffect, useRef, useState } from "react";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";

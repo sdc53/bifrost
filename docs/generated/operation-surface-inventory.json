@@ -11424,7 +11424,7 @@
     "cli": 180,
     "manifest": 16,
     "mcp": 101,
-    "rest": 754,
+    "rest": 755,
     "sdk": 21
   },
   "schema_version": 1,
@@ -16003,6 +16003,13 @@
         "method": "POST",
         "operation_id": "",
         "path": "/auth/device/token",
+        "reason": "REST operation has not entered the canonical operation catalog yet.",
+        "status": "missing_surface"
+      },
+      {
+        "method": "POST",
+        "operation_id": "",
+        "path": "/auth/frame-session",
         "reason": "REST operation has not entered the canonical operation catalog yet.",
         "status": "missing_surface"
       },

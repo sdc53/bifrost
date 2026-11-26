@@ -1,4 +1,4 @@
-// SPIRETECH-LOCAL (pending upstream PR): frame sign-in refresh and auth failure.
+// frame sign-in refresh and auth failure.
 import { afterEach, expect, it, vi } from "vitest";
 
 import {

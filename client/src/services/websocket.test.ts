@@ -173,7 +173,7 @@ describe("platform WebSocket authentication", () => {
 		expect(url.searchParams.getAll("channels")).toEqual(["notifications"]);
 	});
 
-	// SPIRETECH-LOCAL (pending upstream PR): frame sign-in sessions have no cookies
+	// frame sign-in sessions have no cookies
 	// in a third-party iframe, so the bearer rides the query like an embed token.
 	it("sends a frame sign-in session's bearer as the token query", async () => {
 		localStorage.setItem(ACCESS_TOKEN_KEY, "frame-access-token");

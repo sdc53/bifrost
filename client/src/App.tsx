@@ -184,7 +184,7 @@ const AccessChecksPage = lazyWithReload(() =>
 const Login = lazyWithReload(() =>
 	import("@/pages/Login").then((m) => ({ default: m.Login })),
 );
-// SPIRETECH-LOCAL (pending upstream PR): frame sign-in window. See SPIRETECH-LOCAL.md.
+// frame sign-in window.
 const FrameSignInPage = lazyWithReload(() =>
 	import("@/pages/FrameSignInPage").then((m) => ({ default: m.FrameSignInPage })),
 );
@@ -365,7 +365,7 @@ const routeElements = (
 	<>
 		{/* Public routes - no auth required */}
 		<Route path="login" element={<Login />} />
-		{/* SPIRETECH-LOCAL (pending upstream PR): frame sign-in window */}
+		{/* frame sign-in window */}
 		<Route
 			path="frame-signin"
 			element={

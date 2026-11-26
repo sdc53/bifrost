@@ -11,7 +11,7 @@ import { useSidebar } from "@/hooks/useSidebar";
 import { RouteReadyReveal } from "./RouteReadyReveal";
 import { routeRevealKey as getRouteRevealKey } from "@/lib/route-reveal-key";
 import { ImpersonationBanner } from "./ImpersonationBanner";
-import { isFramedSignInSession } from "@/lib/auth-token"; // SPIRETECH-LOCAL: frame sign-in
+import { isFramedSignInSession } from "@/lib/auth-token"; // frame sign-in
 
 export function PageShell({ padded = false }: { padded?: boolean }) {
 	const { isAuthenticated, isLoading, hasRole } = useAuth();

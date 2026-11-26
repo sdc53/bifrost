@@ -9934,6 +9934,20 @@
     "reason": "Public/unauthenticated entry point (login, OAuth/device flow, health, CLI download, or inbound webhook)."
   },
   {
+    "access_class": "personal",
+    "boundary": null,
+    "current_gate": "authenticated",
+    "inline_checks": [],
+    "inline_effect": null,
+    "intended_change": null,
+    "mcp_tool": null,
+    "method": "POST",
+    "operation_id": null,
+    "path": "/auth/frame-session",
+    "permission": null,
+    "reason": "Issues a separate session for the signed-in user's own account, for an allowlisted parent site's frame."
+  },
+  {
     "access_class": "permission",
     "boundary": "organization",
     "current_gate": "authenticated",

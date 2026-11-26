@@ -492,14 +492,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 			localStorage.removeItem(USER_KEY);
 			sessionStorage.removeItem("userId");
 			setUser(null);
-			// SPIRETECH-LOCAL (pending upstream PR): a framed App shows frame
+			// a framed App shows frame
 			// sign-in in place; /login cannot complete inside a frame.
 			if (isFrameSignInContext()) return;
 			navigate("/login");
 		})();
 	}, [navigate]);
 
-	// SPIRETECH-LOCAL (pending upstream PR): a framed App whose session ended
+	// a framed App whose session ended
 	// returns to the frame sign-in prompt instead of navigating to /login.
 	useEffect(() => {
 		const handleFrameAuthRequired = () => {
@@ -636,7 +636,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 		}
 
 		if (!user && !isPublicRoute && !needsSetup) {
-			// SPIRETECH-LOCAL (pending upstream PR): ProtectedRoute offers frame
+			// ProtectedRoute offers frame
 			// sign-in inside a cross-site frame; SSO providers refuse framing.
 			if (isFrameSignInContext()) return;
 			navigate("/login", {

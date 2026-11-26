@@ -4,7 +4,7 @@ import { prepareAppBundle } from "@/components/jsx-app/BundledAppShell";
 import { $api } from "@/lib/api-client";
 import { queryClient } from "@/lib/queryClient";
 import type { ApplicationPublic } from "@/hooks/useApplications";
-import { getActiveToken, isFrameSignInContext } from "@/lib/auth-token"; // SPIRETECH-LOCAL: frame sign-in
+import { getActiveToken, isFrameSignInContext } from "@/lib/auth-token"; // frame sign-in
 
 export const DETAIL_STALE_TIME_MS = 60_000;
 
@@ -75,7 +75,7 @@ export function applicationDetailLoader(preview: boolean) {
 	return async ({ params, request }: LoaderFunctionArgs) => {
 		const slug = params.applicationId;
 		if (!slug) return null;
-		// SPIRETECH-LOCAL (pending upstream PR): a signed-out framed App renders
+		// a signed-out framed App renders
 		// frame sign-in from ProtectedRoute; prefetching would only fail.
 		if (isFrameSignInContext() && !getActiveToken()) return null;
 

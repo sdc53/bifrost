@@ -145,7 +145,7 @@ async function refreshAccessToken(
 	const observedToken = localStorage.getItem(ACCESS_TOKEN_KEY);
 	const refresh = async (): Promise<boolean> => {
 		try {
-			// SPIRETECH-LOCAL (pending upstream PR): a framed App holds its own
+			// a framed App holds its own
 			// refresh token (frame sign-in) and sends it in the body; otherwise the
 			// browser sends the refresh_token cookie automatically.
 			const frameRefreshToken = getFrameRefreshToken();
@@ -171,7 +171,7 @@ async function refreshAccessToken(
 				return false;
 			}
 			if (data.access_token) {
-				// SPIRETECH-LOCAL: keep the rotated frame refresh token (frame sign-in).
+				// keep the rotated frame refresh token (frame sign-in).
 				if (frameRefreshToken && data.refresh_token) {
 					setFrameRefreshToken(data.refresh_token);
 				}
@@ -243,7 +243,7 @@ function handleAuthFailure(): void {
 	if (isImpersonating()) return;
 	sessionStorage.removeItem("userId");
 	clearAuthTokens();
-	// SPIRETECH-LOCAL (pending upstream PR): a framed App cannot show /login
+	// a framed App cannot show /login
 	// (SSO providers refuse framing). Ask the shell to offer frame sign-in.
 	if (isFrameSignInContext()) {
 		window.dispatchEvent(new Event(FRAME_AUTH_REQUIRED_EVENT));

@@ -12,7 +12,7 @@
 
 import type { components } from "@/lib/v1";
 import { refreshAccessToken } from "@/lib/api-client";
-// SPIRETECH-LOCAL: getFrameRefreshToken for frame sign-in (pending upstream PR).
+// getFrameRefreshToken for frame sign-in (pending upstream PR).
 import { getActiveToken, getFrameRefreshToken } from "@/lib/auth-token";
 import type { ChatStreamEnvelope } from "@/lib/chat-runtime";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -598,7 +598,7 @@ class WebSocketService {
 			// cannot set custom authorization headers. Browser impersonation uses
 			// its HttpOnly marker cookie, so its bearer never enters the URL.
 			const activeToken = getActiveToken();
-			// SPIRETECH-LOCAL (pending upstream PR): a frame sign-in session lives in
+			// a frame sign-in session lives in
 			// another site's iframe, where the browser never sends Bifrost's cookies,
 			// so it authenticates the socket the same way an embed token does.
 			if (activeToken && (isEmbedToken(activeToken) || getFrameRefreshToken())) {
