@@ -56,3 +56,18 @@ are unavailable to an embedded App.
 - Access list, operation inventory and skill digest regenerated.
 
 Validated in production behind a HaloPSA Custom Tab (sign-in popup, Chat, live approval cards).
+
+## Additional cases (from production use)
+
+- **Stale embed tokens.** A browser tab that previously loaded the App through the HMAC
+  embed route keeps that embed token in its session storage across reloads. In another
+  site's frame, if the embed token is refused, the App now drops it and reloads once into
+  the "Sign in to Bifrost" prompt instead of stopping on the "Couldn't open this
+  application" card. Covered by `auth-token.frame.test.ts` / `api-client.frame-signin.test.ts`.
+- **Same-site embedding (not yet in this branch).** When the parent and Bifrost are the same
+  site (e.g. `admin.example.com` framing `bifrost.example.com`), the frame shares Bifrost's
+  cookies and storage with normal tabs. The frame should then use the existing Bifrost session
+  when it can and only keep a separate frame session cross-site, and the bare, light
+  presentation must key off "framed by another origin" rather than "holds a frame session".
+  SpireTech's fork fixes this in d124438b4; it conflicts with this branch's marker cleanup and
+  needs a hand port before the PR is opened.
