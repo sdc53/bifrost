@@ -21,7 +21,7 @@ import { useApplicationName } from "@/lib/applicationName";
 import { term, useTerminology } from "@/lib/terminology";
 import { BundledAppShell } from "@/components/jsx-app/BundledAppShell";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { isFramedSignInSession } from "@/lib/auth-token"; // frame sign-in
+import { isFramedByAnotherOrigin } from "@/lib/auth-token"; // frame sign-in
 
 interface AppRouterProps {
 	/** Whether to render in preview mode (uses draft version) */
@@ -34,8 +34,8 @@ export function AppRouter({ preview = false }: AppRouterProps) {
 	const terminology = useTerminology();
 	const applicationName = useApplicationName();
 	const { hasRole } = useAuth();
-	// SPIRETECH-LOCAL (frame sign-in): a framed session gets bare App content, like an embed.
-	const isEmbed = hasRole("EmbedUser") || isFramedSignInSession();
+	// Frame sign-in: a framed session gets bare App content, like an embed.
+	const isEmbed = hasRole("EmbedUser") || isFramedByAnotherOrigin();
 
 	// Fetch application metadata
 	const {

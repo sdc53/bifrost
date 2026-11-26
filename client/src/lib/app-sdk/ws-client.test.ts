@@ -235,7 +235,7 @@ describe("buildWsUrl", () => {
 		expect(new URL(buildWsUrl()).searchParams.has("token")).toBe(false);
 	});
 
-	// SPIRETECH-LOCAL (pending upstream PR, frame sign-in).
+	// Frame sign-in.
 	it("sends the bearer from inside another site's frame, where cookies are absent", () => {
 		const host = globalThis as { __BIFROST_PLATFORM_AUTH_V1__?: Partial<PlatformAuthBridge> };
 		host.__BIFROST_PLATFORM_AUTH_V1__ = { getAccessToken: () => "frame-token" };

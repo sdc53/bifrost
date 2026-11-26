@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { refreshAccessToken } from "@/lib/api-client";
 import {
 	FRAME_SESSION_MESSAGE,
 	getFrameParentOrigin,
@@ -33,6 +34,23 @@ function isFrameSessionMessage(data: unknown): data is FrameSessionMessage {
  * (SSO providers refuse to render in frames); that window hands this frame a
  * separate session family over an origin-checked postMessage.
  */
+/**
+ * Adopt the session the sign-in window produced.
+ *
+ * A same-site parent (e.g. a PSA on psa.example.com framing
+ * bifrost.example.com) sends this frame Bifrost's normal cookies and shares its
+ * storage with every other Bifrost tab, so the normal session the window just
+ * signed in to already works here: use it, and never write a second session
+ * into storage those tabs share. Only a parent whose frame does not get the
+ * normal session (cross-site, partitioned) keeps the frame session.
+ */
+async function adoptSession(message: FrameSessionMessage, onSignedIn: () => void) {
+	if (!(await refreshAccessToken())) {
+		setFrameSession(message.access_token, message.refresh_token);
+	}
+	onSignedIn();
+}
+
 export function FrameSignIn({
 	onSignedIn = () => window.location.reload(),
 }: {
@@ -48,9 +66,8 @@ export function FrameSignIn({
 			if (event.origin !== window.location.origin) return;
 			if (!popupRef.current || event.source !== popupRef.current) return;
 			if (!isFrameSessionMessage(event.data)) return;
-			setFrameSession(event.data.access_token, event.data.refresh_token);
 			popupRef.current = null;
-			onSignedIn();
+			void adoptSession(event.data, onSignedIn);
 		};
 		window.addEventListener("message", handleMessage);
 		return () => window.removeEventListener("message", handleMessage);

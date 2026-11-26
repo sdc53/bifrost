@@ -190,7 +190,7 @@ export function prepareAppBundle({
 			// Frame sign-in: an embed session
 			// refused the App shell inside another site's frame reloads into frame
 			// sign-in rather than showing a dead-end error.
-			if (response.status === 401 || response.status === 403) {
+			if (response.status === 401 || response.status === 403 || response.status === 404) {
 				abandonFramedEmbedSession();
 			}
 			throw new Error(getAppLoadErrorMessage(response.status));

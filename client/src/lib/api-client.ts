@@ -131,6 +131,9 @@ type PlatformAuthGlobal = typeof globalThis & {
  * Uses HttpOnly cookie for refresh token (more secure than localStorage)
  * Returns true if successful, false if refresh failed
  */
+// Frame sign-in: the App metadata lookup the shell makes by slug.
+const EMBED_APP_LOOKUP_PATH = /^\/api\/applications\/[^/]+$/;
+
 async function refreshAccessToken(
 	options: { allowImpersonation?: boolean } = {},
 ): Promise<boolean> {
@@ -456,8 +459,18 @@ async function handleAuthResponse(
 	const pathname = new URL(request.url, window.location.origin).pathname;
 	// Frame sign-in: a refused embed token
 	// inside another site's frame falls back to frame sign-in instead of
-	// dead-ending (embed sessions have no refresh path).
-	if (response.status === 401 && abandonFramedEmbedSession()) return response;
+	// dead-ending (embed sessions have no refresh path). An embed token is bound
+	// to one App, so the App lookup answering 403/404 means this token cannot open
+	// the App in this frame (e.g. a stale token minted for another App shares the
+	// frame's sessionStorage): that is a refusal too.
+	if (
+		(response.status === 401 ||
+			((response.status === 403 || response.status === 404) &&
+				EMBED_APP_LOOKUP_PATH.test(pathname))) &&
+		abandonFramedEmbedSession()
+	) {
+		return response;
+	}
 	if (
 		isEmbedSession() ||
 		isImpersonating() ||

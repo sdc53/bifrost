@@ -46,13 +46,13 @@ export function buildWsUrl(): string {
   const base = t.baseUrl ? new URL(t.baseUrl) : new URL(window.location.href);
   const proto = base.protocol === "https:" ? "wss:" : "ws:";
   const url = new URL("/ws/connect", `${proto}//${base.host}`);
-	// SPIRETECH-LOCAL (frame sign-in): a same-origin App has no transport token;
+	// Frame sign-in: a same-origin App has no transport token;
 	// inside another site's frame it takes the host's bearer from the auth bridge.
 	const token = t.getToken?.() ?? t.token ?? (isFramed() ? getPlatformAuth()?.getAccessToken() : null);
 	// A same-origin app uses the browser's session cookie. Only a configured
 	// provider transport needs its bearer in the WebSocket URL because the
 	// browser API cannot attach Authorization to a cross-origin handshake.
-	// SPIRETECH-LOCAL (pending upstream PR, frame sign-in): an App framed by
+	// Frame sign-in: an App framed by
 	// another site gets no Bifrost cookies (third-party context), so it also
 	// sends its bearer, as a provider transport does.
 	if (token && (t.baseUrl || isFramed())) url.searchParams.set("token", token);

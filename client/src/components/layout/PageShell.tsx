@@ -11,12 +11,12 @@ import { useSidebar } from "@/hooks/useSidebar";
 import { RouteReadyReveal } from "./RouteReadyReveal";
 import { routeRevealKey as getRouteRevealKey } from "@/lib/route-reveal-key";
 import { ImpersonationBanner } from "./ImpersonationBanner";
-import { isFramedSignInSession } from "@/lib/auth-token"; // frame sign-in
+import { isFramedByAnotherOrigin } from "@/lib/auth-token"; // frame sign-in
 
 export function PageShell({ padded = false }: { padded?: boolean }) {
 	const { isAuthenticated, isLoading, hasRole } = useAuth();
-	// SPIRETECH-LOCAL (frame sign-in): a framed session gets bare App content, like an embed.
-	const isEmbed = hasRole("EmbedUser") || isFramedSignInSession();
+	// Frame sign-in: a framed session gets bare App content, like an embed.
+	const isEmbed = hasRole("EmbedUser") || isFramedByAnotherOrigin();
 	const location = useLocation();
 	const routeRevealKey = getRouteRevealKey(location.pathname, location.state);
 	const {

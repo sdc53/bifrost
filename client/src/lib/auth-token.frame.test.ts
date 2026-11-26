@@ -11,7 +11,7 @@ import {
 	getFrameParentOrigin,
 	getFrameRefreshToken,
 	isFrameSignInContext,
-	isFramedSignInSession,
+	isFramedByAnotherOrigin,
 	setFrameRefreshToken,
 	setFrameSession,
 } from "./auth-token";
@@ -81,14 +81,19 @@ describe("frame sign-in context", () => {
 });
 
 describe("framed sign-in presentation", () => {
-	it("is a framed session only inside another site's frame with a frame session", () => {
-		expect(isFramedSignInSession()).toBe(false);
-		setFrameSession("access", "refresh");
-		expect(isFramedSignInSession()).toBe(false);
+	it("applies inside another origin's frame, whichever session the frame runs on", () => {
+		expect(isFramedByAnotherOrigin()).toBe(false);
 		framed();
-		expect(isFramedSignInSession()).toBe(true);
-		localStorage.clear();
-		expect(isFramedSignInSession()).toBe(false);
+		vi.spyOn(document, "referrer", "get").mockReturnValue("https://admin.example.com/ticket");
+		expect(isFramedByAnotherOrigin()).toBe(true);
+		setFrameSession("access", "refresh");
+		expect(isFramedByAnotherOrigin()).toBe(true);
+	});
+
+	it("does not apply to Bifrost's own same-origin frames", () => {
+		framed();
+		vi.spyOn(document, "referrer", "get").mockReturnValue(`${window.location.origin}/apps/x/edit`);
+		expect(isFramedByAnotherOrigin()).toBe(false);
 	});
 });
 

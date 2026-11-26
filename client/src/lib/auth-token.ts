@@ -87,10 +87,17 @@ export function isFrameSignInContext(): boolean {
 	return isInIframe() && !isEmbedSession();
 }
 
-/** True when this document is a frame sign-in session inside another site's frame:
- * render bare App content in light theme, as embed sessions do. */
-export function isFramedSignInSession(): boolean {
-	return isFrameSignInContext() && getFrameRefreshToken() !== null;
+/**
+ * True when another origin frames this document (e.g. a HaloPSA Custom Tab).
+ * Such a frame renders bare App content in light theme, as embed sessions do,
+ * whichever session it runs on: a same-site parent shares Bifrost's normal
+ * cookies and storage, a cross-site parent uses a frame sign-in session.
+ * Bifrost's own same-origin frames (App previews) are unaffected.
+ */
+export function isFramedByAnotherOrigin(): boolean {
+	if (!isInIframe()) return false;
+	const parent = getFrameParentOrigin();
+	return parent === null || parent !== window.location.origin;
 }
 
 /**

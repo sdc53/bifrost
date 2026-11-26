@@ -1,8 +1,14 @@
 // frame sign-in panel.
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, renderWithProviders, screen } from "@/test-utils";
+import { fireEvent, renderWithProviders, screen, waitFor } from "@/test-utils";
 import { FRAME_REFRESH_TOKEN_KEY, FRAME_SESSION_MESSAGE } from "@/lib/auth-token";
 import { FrameSignIn } from "./FrameSignIn";
+
+const refreshAccessToken = vi.hoisted(() => vi.fn(async () => false));
+vi.mock("@/lib/api-client", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/api-client")>()),
+	refreshAccessToken,
+}));
 
 afterEach(() => {
 	vi.restoreAllMocks();
@@ -21,7 +27,7 @@ function post(data: unknown, source: unknown, origin = window.location.origin) {
 }
 
 describe("FrameSignIn", () => {
-	it("opens the sign-in window for the parent site and adopts its session", () => {
+	it("opens the sign-in window and keeps a frame session when the normal one is unavailable (cross-site parent)", async () => {
 		withParent("https://psa.example.com");
 		const popup = {} as Window;
 		const open = vi.spyOn(window, "open").mockReturnValue(popup);
@@ -36,8 +42,22 @@ describe("FrameSignIn", () => {
 		);
 
 		post({ type: FRAME_SESSION_MESSAGE, access_token: "a", refresh_token: "r" }, popup);
-		expect(onSignedIn).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
 		expect(localStorage.getItem(FRAME_REFRESH_TOKEN_KEY)).toBe("r");
+	});
+
+	it("uses the browser's normal session when this frame gets it (same-site parent)", async () => {
+		refreshAccessToken.mockResolvedValueOnce(true);
+		withParent("https://admin.example.com");
+		const popup = {} as Window;
+		vi.spyOn(window, "open").mockReturnValue(popup);
+		const onSignedIn = vi.fn();
+		renderWithProviders(<FrameSignIn onSignedIn={onSignedIn} />);
+		fireEvent.click(screen.getByRole("button", { name: "Sign in to Bifrost" }));
+
+		post({ type: FRAME_SESSION_MESSAGE, access_token: "a", refresh_token: "r" }, popup);
+		await waitFor(() => expect(onSignedIn).toHaveBeenCalledTimes(1));
+		expect(localStorage.getItem(FRAME_REFRESH_TOKEN_KEY)).toBeNull();
 	});
 
 	it("ignores messages from another origin or another window", () => {

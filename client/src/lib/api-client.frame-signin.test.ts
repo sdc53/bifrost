@@ -102,3 +102,37 @@ it("drops a refused embed token in another site's frame and reloads into frame s
 	expect(sessionStorage.getItem("bifrost_embed_token")).toBeNull();
 	expect(reload).toHaveBeenCalledTimes(1);
 });
+
+it("drops an embed token bound to another App when the App lookup answers 404 in another site's frame", async () => {
+	vi.resetModules();
+	const reload = vi.fn();
+	const realLocation = window.location;
+	vi.spyOn(window, "location", "get").mockReturnValue(
+		new Proxy(realLocation, { get: (target, prop) => (prop === "reload" ? reload : Reflect.get(target, prop, target)) }),
+	);
+	vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
+	sessionStorage.setItem("bifrost_embed_token", token());
+	vi.stubGlobal("fetch", vi.fn(async () => new Response('{"detail":"Application \'tech-support\' not found"}', { status: 404 })));
+	const { apiClient } = await import("./api-client");
+
+	await apiClient.GET("/api/applications/{slug}", { params: { path: { slug: "tech-support" } } });
+	expect(sessionStorage.getItem("bifrost_embed_token")).toBeNull();
+	expect(reload).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the embed token when an unrelated request answers 404", async () => {
+	vi.resetModules();
+	const reload = vi.fn();
+	const realLocation = window.location;
+	vi.spyOn(window, "location", "get").mockReturnValue(
+		new Proxy(realLocation, { get: (target, prop) => (prop === "reload" ? reload : Reflect.get(target, prop, target)) }),
+	);
+	vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
+	sessionStorage.setItem("bifrost_embed_token", token());
+	vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 404 })));
+	const { apiClient } = await import("./api-client");
+
+	await apiClient.GET("/api/executions/{execution_id}", { params: { path: { execution_id: "00000000-0000-0000-0000-000000000001" } } });
+	expect(sessionStorage.getItem("bifrost_embed_token")).not.toBeNull();
+	expect(reload).not.toHaveBeenCalled();
+});
