@@ -93,6 +93,28 @@ export function isFramedSignInSession(): boolean {
 	return isFrameSignInContext() && getFrameRefreshToken() !== null;
 }
 
+/**
+ * Drop an embed session that the server refused while this document is framed
+ * by another site, and reload into frame sign-in.
+ *
+ * A host page (e.g. a HaloPSA Custom Tab) can be switched from the HMAC embed
+ * route to frame sign-in while a browser tab still holds the old embed token:
+ * sessionStorage outlives page reloads for the life of the tab. That token
+ * keeps the shell in embed mode, which never offers frame sign-in and has no
+ * refresh path, so the App dead-ends. A refusal (401, or the App shell refused)
+ * means the embed capability is no longer usable here. Returns true when it
+ * reloaded. Runs at most once per page load.
+ */
+let framedEmbedAbandoned = false;
+export function abandonFramedEmbedSession(): boolean {
+	if (framedEmbedAbandoned || !isEmbedSession() || !isInIframe()) return false;
+	framedEmbedAbandoned = true;
+	clearEmbedToken();
+	sessionStorage.removeItem("userId");
+	window.location.reload();
+	return true;
+}
+
 /** The parent site's origin as seen by this frame, if the browser exposes it. */
 export function getFrameParentOrigin(): string | null {
 	const ancestors = window.location.ancestorOrigins;

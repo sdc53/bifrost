@@ -24,6 +24,7 @@ import type * as React from "react";
 import type { components } from "@/lib/v1";
 import { useEffect, useState } from "react";
 import { authFetch } from "@/lib/api-client";
+import { abandonFramedEmbedSession } from "@/lib/auth-token";
 import { setDefaultAppScope } from "@/lib/app-sdk/tables";
 import {
 	webSocketService,
@@ -186,6 +187,12 @@ export function prepareAppBundle({
 			{ signal },
 		);
 		if (!response.ok) {
+			// Frame sign-in: an embed session
+			// refused the App shell inside another site's frame reloads into frame
+			// sign-in rather than showing a dead-end error.
+			if (response.status === 401 || response.status === 403) {
+				abandonFramedEmbedSession();
+			}
 			throw new Error(getAppLoadErrorMessage(response.status));
 		}
 

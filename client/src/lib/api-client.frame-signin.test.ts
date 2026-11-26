@@ -85,3 +85,20 @@ it("asks a framed app to show frame sign-in instead of navigating to /login", as
 	expect(redirect).not.toHaveBeenCalled();
 	expect(localStorage.getItem(FRAME_REFRESH_TOKEN_KEY)).toBeNull();
 });
+
+it("drops a refused embed token in another site's frame and reloads into frame sign-in", async () => {
+	vi.resetModules();
+	const reload = vi.fn();
+	const realLocation = window.location;
+	vi.spyOn(window, "location", "get").mockReturnValue(
+		new Proxy(realLocation, { get: (target, prop) => (prop === "reload" ? reload : Reflect.get(target, prop, target)) }),
+	);
+	vi.spyOn(window, "top", "get").mockReturnValue({} as Window);
+	sessionStorage.setItem("bifrost_embed_token", token());
+	vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 401 })));
+	const { apiClient } = await import("./api-client");
+
+	await apiClient.GET("/api/applications/{slug}", { params: { path: { slug: "tech-support" } } });
+	expect(sessionStorage.getItem("bifrost_embed_token")).toBeNull();
+	expect(reload).toHaveBeenCalledTimes(1);
+});

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+	abandonFramedEmbedSession,
 	ACCESS_TOKEN_KEY,
 	EMBED_TOKEN_KEY,
 	FRAME_REFRESH_TOKEN_KEY,
@@ -88,5 +89,37 @@ describe("framed sign-in presentation", () => {
 		expect(isFramedSignInSession()).toBe(true);
 		localStorage.clear();
 		expect(isFramedSignInSession()).toBe(false);
+	});
+});
+
+describe("abandonFramedEmbedSession", () => {
+	it("does nothing outside a frame or without an embed token", () => {
+		const reload = vi.fn();
+		const realLocation = window.location;
+	vi.spyOn(window, "location", "get").mockReturnValue(
+		new Proxy(realLocation, { get: (target, prop) => (prop === "reload" ? reload : Reflect.get(target, prop, target)) }),
+	);
+		sessionStorage.setItem(EMBED_TOKEN_KEY, "embed");
+		expect(abandonFramedEmbedSession()).toBe(false);
+		expect(sessionStorage.getItem(EMBED_TOKEN_KEY)).toBe("embed");
+		expect(reload).not.toHaveBeenCalled();
+	});
+
+	it("drops a refused embed token in another site's frame and reloads once", () => {
+		const reload = vi.fn();
+		const realLocation = window.location;
+	vi.spyOn(window, "location", "get").mockReturnValue(
+		new Proxy(realLocation, { get: (target, prop) => (prop === "reload" ? reload : Reflect.get(target, prop, target)) }),
+	);
+		framed();
+		sessionStorage.setItem(EMBED_TOKEN_KEY, "embed");
+		sessionStorage.setItem("userId", "system");
+		expect(abandonFramedEmbedSession()).toBe(true);
+		expect(sessionStorage.getItem(EMBED_TOKEN_KEY)).toBeNull();
+		expect(sessionStorage.getItem("userId")).toBeNull();
+		expect(isFrameSignInContext()).toBe(true);
+		sessionStorage.setItem(EMBED_TOKEN_KEY, "embed-again");
+		expect(abandonFramedEmbedSession()).toBe(false);
+		expect(reload).toHaveBeenCalledTimes(1);
 	});
 });

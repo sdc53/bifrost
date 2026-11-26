@@ -19,6 +19,7 @@ import { parseApiError, ApiError, RateLimitError } from "./api-error";
 import {
 	ACCESS_TOKEN_KEY,
 	clearAuthTokens,
+	abandonFramedEmbedSession,
 	consumeEmbedTokenFromHash,
 	FRAME_AUTH_REQUIRED_EVENT,
 	getActiveToken,
@@ -453,6 +454,10 @@ async function handleAuthResponse(
 	}
 
 	const pathname = new URL(request.url, window.location.origin).pathname;
+	// Frame sign-in: a refused embed token
+	// inside another site's frame falls back to frame sign-in instead of
+	// dead-ending (embed sessions have no refresh path).
+	if (response.status === 401 && abandonFramedEmbedSession()) return response;
 	if (
 		isEmbedSession() ||
 		isImpersonating() ||
